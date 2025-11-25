@@ -66,6 +66,65 @@ function getCategory(fileName) {
     if (extensions.includes(ext)) {
       return category;
     }
-    return "others";
+  }
+  return "others";
+}
+
+function organizeFiles() {
+  console.log("File organizer\n");
+  console.log("source: ", sourceDir);
+  console.log("Destination: ", organizedDir);
+  console.log("\n" + "-".repeat(50) + "\n");
+  const file = fs.readdirSync(sourceDir);
+  if (file.length === 0) {
+    console.log("No file to work on.");
+    return;
+  }
+  console.log(`Found ${file.length} file to organize\n`);
+  const stats = {
+    total: 0,
+    byCategory: [],
+  };
+  file.forEach((file) => {
+    const sourcePath = path.join(sourceDir, file);
+    const stat = fs.statSync(sourceDir);
+    if (stat.isDirectory()) {
+      return;
+    }
+    const category = getCategory(file);
+    const destinationDir = path.join(organizedDir, category);
+    destinationPath = path.join(destinationDir, file);
+    fs.copyFileSync(sourcePath, destinationPath);
+    stats.total++;
+    stats.byCategory[category] = (stats.byCategory[category] || 0) + 1;
+    console.log(`${file}`);
+    console.log(`${category}`);
+    console.log(`${stat.size}`);
+  });
+}
+
+function showHelp() {
+  console.log(`
+    file organizer - usage:
+    commands:init - create files
+    organize - organize files into categories
+
+    example: node file-organizer init 
+    node file-organizer organize
+    `);
+}
+const command = process.argv[2];
+switch (command) {
+  case "init": {
+    initializeDirectories();
+    break;
+  }
+  case "organize": {
+    organizeFiles();
+    break;
+  }
+  default: {
+    showHelp();
+    break;
   }
 }
